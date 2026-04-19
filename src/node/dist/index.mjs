@@ -100,7 +100,11 @@ var XboxEndpoints = {
   /**
    * SISU authorization endpoint (token acquisition).
    */
-  XboxLiveSisuAuthorize: "https://sisu.xboxlive.com/authorize"
+  XboxLiveSisuAuthorize: "https://sisu.xboxlive.com/authorize",
+  /**
+   * PeopleHub search endpoint (resolves gamertag to XUID among other data).
+   */
+  XboxLivePeopleHubSearch: "https://peoplehub.xboxlive.com/users/me/people/search/decoration/detail,preferredColor"
 };
 
 // src/util/xbox-auth-constants.ts
@@ -113,6 +117,7 @@ var DEFAULT_SANDBOX = "RETAIL";
 var DEFAULT_TOKEN_TYPE = "JWT";
 var CONTRACT_VERSION_V1 = "1";
 var CONTRACT_VERSION_V2 = "2";
+var CONTRACT_VERSION_V3 = "3";
 var SIGNING_POLICY_VERSION = 1;
 
 // src/util/base64-encoder.ts
@@ -635,6 +640,50 @@ var XboxAuthenticationClient = class {
   }
 };
 
+// src/api/peoplehub-client.ts
+var PeopleHubClient = class {
+  fetchFn;
+  /**
+   * Creates a new PeopleHub client.
+   * @param options - Configuration options.
+   */
+  constructor(options = {}) {
+    this.fetchFn = options.fetch ?? globalThis.fetch;
+  }
+  /**
+   * Searches PeopleHub for users matching a gamertag.
+   *
+   * @param gamertag - The gamertag (classic or modern) to search for.
+   * @param xblToken - A pre-formatted XBL3.0 authorization header value
+   *   (e.g. 'XBL3.0 x=userHash;xstsToken').
+   * @param options - Optional request options.
+   * @param options.maxItems - Maximum number of matches to return. Defaults to 25.
+   * @param options.acceptLanguage - Value for the Accept-Language header. Defaults to 'en-us'.
+   * @param options.signal - Optional AbortSignal for cancellation.
+   * @returns The PeopleHub search response, or null on non-2xx response.
+   */
+  async search(gamertag, xblToken, options = {}) {
+    const { maxItems = 25, acceptLanguage = "en-us", signal } = options;
+    const url = new URL(XboxEndpoints.XboxLivePeopleHubSearch);
+    url.searchParams.set("q", gamertag);
+    url.searchParams.set("maxItems", String(maxItems));
+    const response = await this.fetchFn(url, {
+      method: "GET",
+      headers: {
+        "x-xbl-contract-version": CONTRACT_VERSION_V3,
+        Authorization: xblToken,
+        "Accept-Language": acceptLanguage,
+        Accept: "application/json"
+      },
+      signal
+    });
+    if (!response.ok) {
+      return null;
+    }
+    return await response.json();
+  }
+};
+
 // src/models/security/oauth-token.ts
 function hasAccessToken(token) {
   return typeof token.access_token === "string" && token.access_token.length > 0;
@@ -659,6 +708,6 @@ function isSISUAuthorizationError(response) {
   return response.ErrorCode !== void 0 && response.ErrorMessage !== void 0;
 }
 
-export { CONTRACT_VERSION_V1, CONTRACT_VERSION_V2, DEFAULT_AUTH_SCOPES, DEFAULT_SANDBOX, DEFAULT_TOKEN_TYPE, DEVICE_AUTH_SCOPE, ECDsaPoPCryptoProvider, SIGNING_POLICY_VERSION, XboxAuthenticationClient, XboxEndpoints, base64Decode, base64Encode, base64UrlDecode, base64UrlEncode, createProofKey, getUserHash, hasAccessToken, hasRefreshToken, hasToken, isSISUAuthorizationError, isSISUAuthorizationSuccess, normalizeDisplayClaims, normalizeToArray };
+export { CONTRACT_VERSION_V1, CONTRACT_VERSION_V2, CONTRACT_VERSION_V3, DEFAULT_AUTH_SCOPES, DEFAULT_SANDBOX, DEFAULT_TOKEN_TYPE, DEVICE_AUTH_SCOPE, ECDsaPoPCryptoProvider, PeopleHubClient, SIGNING_POLICY_VERSION, XboxAuthenticationClient, XboxEndpoints, base64Decode, base64Encode, base64UrlDecode, base64UrlEncode, createProofKey, getUserHash, hasAccessToken, hasRefreshToken, hasToken, isSISUAuthorizationError, isSISUAuthorizationSuccess, normalizeDisplayClaims, normalizeToArray };
 //# sourceMappingURL=index.mjs.map
 //# sourceMappingURL=index.mjs.map

@@ -55,5 +55,10 @@ namespace Den.Dev.Conch.Endpoints
         /// SISU authorization URL.
         /// </summary>
         public static readonly string XboxLiveSisuAuthorize = "https://sisu.xboxlive.com/authorize";
+
+        /// <summary>
+        /// PeopleHub people search endpoint base URL, with detail and preferredColor decorations.
+        /// </summary>
+        public static readonly string XboxLivePeopleHubSearch = "https://peoplehub.xboxlive.com/users/me/people/search/decoration/detail,preferredColor";
     }
 }

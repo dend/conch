@@ -32,6 +32,11 @@ export const CONTRACT_VERSION_V1 = '1';
 export const CONTRACT_VERSION_V2 = '2';
 
 /**
+ * Xbox Live contract version for PeopleHub endpoints.
+ */
+export const CONTRACT_VERSION_V3 = '3';
+
+/**
  * Policy version for request signing.
  */
 export const SIGNING_POLICY_VERSION = 1;

@@ -514,6 +514,277 @@ declare class XboxAuthenticationClient {
 }
 
 /**
+ * Preferred color theme for an Xbox Live profile.
+ *
+ * Field names match the PeopleHub wire format (camelCase).
+ */
+interface PeopleHubPreferredColor {
+    /**
+     * Primary color as a six-character hex string (no leading '#').
+     */
+    primaryColor?: string;
+    /**
+     * Secondary color as a six-character hex string (no leading '#').
+     */
+    secondaryColor?: string;
+    /**
+     * Tertiary color as a six-character hex string (no leading '#').
+     */
+    tertiaryColor?: string;
+}
+/**
+ * Additional profile detail returned by the PeopleHub "detail" decoration.
+ *
+ * Field names match the PeopleHub wire format (camelCase).
+ */
+interface PeopleHubPersonDetail {
+    /**
+     * Account tier (e.g. 'Gold', 'Silver').
+     */
+    accountTier?: string;
+    /**
+     * Profile bio text, or null if unset.
+     */
+    bio?: string | null;
+    /**
+     * Whether the account is verified.
+     */
+    isVerified?: boolean;
+    /**
+     * Profile-declared location, or null if unset.
+     */
+    location?: string | null;
+    /**
+     * Tenure string (e.g. years on Xbox Live), or null if unset.
+     */
+    tenure?: string | null;
+    /**
+     * Watermark badge identifiers associated with the profile.
+     */
+    watermarks?: string[];
+    /**
+     * Whether the caller has blocked this user.
+     */
+    blocked?: boolean;
+    /**
+     * Whether the caller has muted this user.
+     */
+    mute?: boolean;
+    /**
+     * Number of followers.
+     */
+    followerCount?: number;
+    /**
+     * Number of accounts this user follows.
+     */
+    followingCount?: number;
+    /**
+     * Whether the user has an active Game Pass subscription.
+     */
+    hasGamePass?: boolean;
+}
+/**
+ * A single person record returned by the PeopleHub search endpoint.
+ *
+ * Field names match the PeopleHub wire format (camelCase).
+ */
+interface PeopleHubPerson {
+    /**
+     * Xbox User Identifier (XUID).
+     */
+    xuid?: string;
+    /**
+     * Whether the user is marked as a favorite by the caller.
+     */
+    isFavorite?: boolean;
+    /**
+     * Whether the user is following the caller.
+     */
+    isFollowingCaller?: boolean;
+    /**
+     * Whether the caller follows this user.
+     */
+    isFollowedByCaller?: boolean;
+    /**
+     * Whether identity sharing is enabled between caller and user.
+     */
+    isIdentityShared?: boolean;
+    /**
+     * Timestamp (ISO-8601 UTC) when the user was added to the caller's list, or null.
+     */
+    addedDateTimeUtc?: string | null;
+    /**
+     * Display name, or null if unset.
+     */
+    displayName?: string | null;
+    /**
+     * Real name of the user. Typically an empty string if not shared.
+     */
+    realName?: string;
+    /**
+     * URL to the user's raw gamerpic.
+     */
+    displayPicRaw?: string;
+    /**
+     * Whether the user is shown as an avatar. Stringly-typed '0' or '1'.
+     */
+    showUserAsAvatar?: string;
+    /**
+     * Classic (legacy) gamertag.
+     */
+    gamertag?: string;
+    /**
+     * Gamerscore as a numeric string.
+     */
+    gamerScore?: string;
+    /**
+     * Modern gamertag (base name without suffix).
+     */
+    modernGamertag?: string;
+    /**
+     * Modern gamertag numeric suffix (empty string if none).
+     */
+    modernGamertagSuffix?: string;
+    /**
+     * Unique modern gamertag (base + '#' + suffix when suffix is set).
+     */
+    uniqueModernGamertag?: string;
+    /**
+     * Xbox One reputation bucket (e.g. 'GoodPlayer').
+     */
+    xboxOneRep?: string;
+    /**
+     * Presence state, or null if unavailable.
+     */
+    presenceState?: string | null;
+    /**
+     * Presence text, or null if unavailable.
+     */
+    presenceText?: string | null;
+    /**
+     * Whether the user is currently broadcasting.
+     */
+    isBroadcasting?: boolean;
+    /**
+     * Whether the user is cloaked (hiding presence), or null if unknown.
+     */
+    isCloaked?: boolean | null;
+    /**
+     * Whether the user is quarantined.
+     */
+    isQuarantined?: boolean;
+    /**
+     * Whether the user's gamerpic is a legacy Xbox 360 gamerpic.
+     */
+    isXbox360Gamerpic?: boolean;
+    /**
+     * Timestamp (ISO-8601 UTC) when the user was last seen, or null.
+     */
+    lastSeenDateTimeUtc?: string | null;
+    /**
+     * Preferred color theme.
+     */
+    preferredColor?: PeopleHubPreferredColor;
+    /**
+     * Detail decoration data.
+     */
+    detail?: PeopleHubPersonDetail;
+    /**
+     * Profile color theme identifier (e.g. 'unity').
+     */
+    colorTheme?: string;
+    /**
+     * Preferred flag (country/region code), or empty string.
+     */
+    preferredFlag?: string;
+    /**
+     * Preferred gaming platforms.
+     */
+    preferredPlatforms?: string[];
+}
+/**
+ * Response from the PeopleHub search endpoint.
+ *
+ * Field names match the PeopleHub wire format (camelCase).
+ */
+interface PeopleHubSearchResponse {
+    /**
+     * Matching people. Empty array if no results.
+     */
+    people?: PeopleHubPerson[];
+    /**
+     * Recommendation summary payload (shape not modeled here).
+     */
+    recommendationSummary?: unknown;
+    /**
+     * Friend finder state payload (shape not modeled here).
+     */
+    friendFinderState?: unknown;
+    /**
+     * Account link details payload (shape not modeled here).
+     */
+    accountLinkDetails?: unknown;
+}
+
+/**
+ * Options for creating a PeopleHubClient.
+ */
+interface PeopleHubClientOptions {
+    /**
+     * Custom fetch function. Defaults to global fetch.
+     */
+    fetch?: typeof globalThis.fetch;
+}
+/**
+ * Xbox Live PeopleHub client.
+ *
+ * Provides data API calls against the PeopleHub service, such as resolving
+ * a gamertag to one or more matching users (including their XUID).
+ *
+ * Requires a pre-formatted XBL3.0 authorization header value, which can be
+ * built via {@link XboxAuthenticationClient.getXboxLiveV3Token}.
+ *
+ * @example
+ * ```typescript
+ * const auth = new XboxAuthenticationClient();
+ * // ... obtain userTicket and xstsTicket via the auth flow ...
+ * const xblToken = auth.getXboxLiveV3Token(
+ *   userTicket.DisplayClaims!.xui![0].uhs!,
+ *   xstsTicket.Token!
+ * );
+ *
+ * const people = new PeopleHubClient();
+ * const result = await people.search('SomeGamertag', xblToken);
+ * const xuid = result?.people?.[0]?.xuid;
+ * ```
+ */
+declare class PeopleHubClient {
+    private readonly fetchFn;
+    /**
+     * Creates a new PeopleHub client.
+     * @param options - Configuration options.
+     */
+    constructor(options?: PeopleHubClientOptions);
+    /**
+     * Searches PeopleHub for users matching a gamertag.
+     *
+     * @param gamertag - The gamertag (classic or modern) to search for.
+     * @param xblToken - A pre-formatted XBL3.0 authorization header value
+     *   (e.g. 'XBL3.0 x=userHash;xstsToken').
+     * @param options - Optional request options.
+     * @param options.maxItems - Maximum number of matches to return. Defaults to 25.
+     * @param options.acceptLanguage - Value for the Accept-Language header. Defaults to 'en-us'.
+     * @param options.signal - Optional AbortSignal for cancellation.
+     * @returns The PeopleHub search response, or null on non-2xx response.
+     */
+    search(gamertag: string, xblToken: string, options?: {
+        maxItems?: number;
+        acceptLanguage?: string;
+        signal?: AbortSignal;
+    }): Promise<PeopleHubSearchResponse | null>;
+}
+
+/**
  * Properties for an Xbox ticket request.
  */
 interface XboxTicketProperties {
@@ -697,6 +968,10 @@ declare const XboxEndpoints: {
      * SISU authorization endpoint (token acquisition).
      */
     readonly XboxLiveSisuAuthorize: "https://sisu.xboxlive.com/authorize";
+    /**
+     * PeopleHub search endpoint (resolves gamertag to XUID among other data).
+     */
+    readonly XboxLivePeopleHubSearch: "https://peoplehub.xboxlive.com/users/me/people/search/decoration/detail,preferredColor";
 };
 type XboxEndpoint = (typeof XboxEndpoints)[keyof typeof XboxEndpoints];
 
@@ -754,6 +1029,10 @@ declare const CONTRACT_VERSION_V1 = "1";
  */
 declare const CONTRACT_VERSION_V2 = "2";
 /**
+ * Xbox Live contract version for PeopleHub endpoints.
+ */
+declare const CONTRACT_VERSION_V3 = "3";
+/**
  * Policy version for request signing.
  */
 declare const SIGNING_POLICY_VERSION = 1;
@@ -787,4 +1066,4 @@ declare function normalizeDisplayClaims<T extends {
     } ? (U extends unknown[] ? U : U[]) : never;
 }) | null;
 
-export { type AuthQuery, CONTRACT_VERSION_V1, CONTRACT_VERSION_V2, DEFAULT_AUTH_SCOPES, DEFAULT_SANDBOX, DEFAULT_TOKEN_TYPE, DEVICE_AUTH_SCOPE, ECDsaPoPCryptoProvider, type IPoPCryptoProvider, type MSARequestParameters, type OAuthToken, type ProofKey, SIGNING_POLICY_VERSION, type SISUAuthenticationResponse, type SISUAuthorizationResponse, XboxAuthenticationClient, type XboxAuthenticationClientOptions, type XboxDisplayClaims, type XboxEndpoint, XboxEndpoints, type XboxTicket, type XboxTicketProperties, type XboxTicketRequest, type XboxXdi, type XboxXti, type XboxXui, base64Decode, base64Encode, base64UrlDecode, base64UrlEncode, createProofKey, getUserHash, hasAccessToken, hasRefreshToken, hasToken, isSISUAuthorizationError, isSISUAuthorizationSuccess, normalizeDisplayClaims, normalizeToArray };
+export { type AuthQuery, CONTRACT_VERSION_V1, CONTRACT_VERSION_V2, CONTRACT_VERSION_V3, DEFAULT_AUTH_SCOPES, DEFAULT_SANDBOX, DEFAULT_TOKEN_TYPE, DEVICE_AUTH_SCOPE, ECDsaPoPCryptoProvider, type IPoPCryptoProvider, type MSARequestParameters, type OAuthToken, PeopleHubClient, type PeopleHubClientOptions, type PeopleHubPerson, type PeopleHubPersonDetail, type PeopleHubPreferredColor, type PeopleHubSearchResponse, type ProofKey, SIGNING_POLICY_VERSION, type SISUAuthenticationResponse, type SISUAuthorizationResponse, XboxAuthenticationClient, type XboxAuthenticationClientOptions, type XboxDisplayClaims, type XboxEndpoint, XboxEndpoints, type XboxTicket, type XboxTicketProperties, type XboxTicketRequest, type XboxXdi, type XboxXti, type XboxXui, base64Decode, base64Encode, base64UrlDecode, base64UrlEncode, createProofKey, getUserHash, hasAccessToken, hasRefreshToken, hasToken, isSISUAuthorizationError, isSISUAuthorizationSuccess, normalizeDisplayClaims, normalizeToArray };

@@ -8,6 +8,9 @@ export {
   type IPoPCryptoProvider,
 } from './authentication/pop-crypto-provider.js';
 
+// API
+export { PeopleHubClient, type PeopleHubClientOptions } from './api/peoplehub-client.js';
+
 // Models
 export {
   type ProofKey,
@@ -41,6 +44,12 @@ export {
   isSISUAuthorizationSuccess,
   isSISUAuthorizationError,
 } from './models/security/sisu-responses.js';
+export type {
+  PeopleHubSearchResponse,
+  PeopleHubPerson,
+  PeopleHubPreferredColor,
+  PeopleHubPersonDetail,
+} from './models/people/peoplehub-responses.js';
 
 // Endpoints
 export { XboxEndpoints, type XboxEndpoint } from './endpoints/xbox-endpoints.js';
@@ -59,6 +68,7 @@ export {
   DEFAULT_TOKEN_TYPE,
   CONTRACT_VERSION_V1,
   CONTRACT_VERSION_V2,
+  CONTRACT_VERSION_V3,
   SIGNING_POLICY_VERSION,
 } from './util/xbox-auth-constants.js';
 

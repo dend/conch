@@ -46,6 +46,11 @@ export const XboxEndpoints = {
    * SISU authorization endpoint (token acquisition).
    */
   XboxLiveSisuAuthorize: 'https://sisu.xboxlive.com/authorize',
+
+  /**
+   * PeopleHub search endpoint (resolves gamertag to XUID among other data).
+   */
+  XboxLivePeopleHubSearch: 'https://peoplehub.xboxlive.com/users/me/people/search/decoration/detail,preferredColor',
 } as const;
 
 export type XboxEndpoint = (typeof XboxEndpoints)[keyof typeof XboxEndpoints];

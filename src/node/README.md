@@ -23,6 +23,7 @@ A library to help authenticate against Xbox services. Available for both **.NET*
   - Standard OAuth + User Token + XSTS
   - Device Token with Proof-of-Possession (ECDSA P-256)
   - SISU (Sign-In/Sign-Up) for mobile/console apps
+- **PeopleHub lookup** - Resolve a gamertag to its immutable XUID
 
 ## Requirements
 
@@ -148,6 +149,31 @@ const newToken = await client.refreshOAuthToken(
 );
 ```
 
+### Resolving a Gamertag to a XUID
+
+Gamertags are mutable; XUIDs are not. Once you've completed the standard auth flow and have an `XBL3.0` token, use `PeopleHubClient` to look up matching players by gamertag.
+
+```typescript
+import { XboxAuthenticationClient, PeopleHubClient } from '@dendotdev/conch';
+
+const auth = new XboxAuthenticationClient();
+// ... obtain userTicket and xstsTicket via the standard flow above ...
+
+const xblToken = auth.getXboxLiveV3Token(
+  userTicket.DisplayClaims!.xui![0]!.uhs!,
+  xstsTicket.Token!
+);
+
+const people = new PeopleHubClient();
+const result = await people.search('SomeGamertag', xblToken);
+
+for (const person of result?.people ?? []) {
+  console.log(`${person.gamertag} -> ${person.xuid}`);
+}
+```
+
+The underlying endpoint is a search: a single query may return multiple people (partial matches, friend suggestions). Use the `maxItems` option to cap the response size (defaults to `25`), or `acceptLanguage` to override the default `en-us`.
+
 ## API Reference
 
 ### XboxAuthenticationClient
@@ -187,6 +213,24 @@ new XboxAuthenticationClient(options?: {
 | `requestSISUSession(appId, titleId, deviceToken, offers, redirectUri, tokenType?, sandbox?, signal?)` | Starts SISU authentication |
 | `requestSISUTokens(deviceToken, accessToken, appId, sessionId?, sandbox?, siteName?, useModernGamertag?, signal?)` | Completes SISU and gets all tokens |
 
+### PeopleHubClient
+
+Data API client for the Xbox Live PeopleHub service. Requires an `XBL3.0` token built via `XboxAuthenticationClient.getXboxLiveV3Token`.
+
+#### Constructor
+
+```typescript
+new PeopleHubClient(options?: {
+  fetch?: typeof globalThis.fetch;  // Custom fetch implementation
+})
+```
+
+#### Methods
+
+| Method | Description |
+|--------|-------------|
+| `search(gamertag, xblToken, { maxItems?, acceptLanguage?, signal? }?)` | Resolves a gamertag to matching users (each with `xuid`, `gamertag`, `modernGamertag`, profile details). Returns `null` on non-2xx responses. |
+
 ## Endpoints Used
 
 | Endpoint | Purpose |
@@ -198,6 +242,7 @@ new XboxAuthenticationClient(options?: {
 | `xsts.auth.xboxlive.com/xsts/authorize` | XSTS authorization |
 | `sisu.xboxlive.com/authenticate` | SISU session start |
 | `sisu.xboxlive.com/authorize` | SISU token acquisition |
+| `peoplehub.xboxlive.com/users/me/people/search/...` | PeopleHub gamertag search |
 
 ## License
 

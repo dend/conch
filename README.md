@@ -26,6 +26,7 @@ Conch is an Xbox Live authentication library designed to handle the complexities
 - **Device Tokens** - Generate device tokens with Proof-of-Possession signing
 - **XSTS Tokens** - Request Xbox Live Security Token Service (XSTS) tokens
 - **SISU Authentication** - Support for SISU (Sign-In/Sign-Up) authentication flows
+- **PeopleHub Lookup** - Resolve a gamertag to one or more matching Xbox Live users (including XUID)
 
 ## Installation
 
@@ -172,6 +173,43 @@ const sisuTokens = await authClient.requestSISUTokens(
     sisuSession.SessionId
 );
 ```
+
+## Resolving Gamertags to XUIDs
+
+Once you have an `XBL3.0` token, you can use the `PeopleHubClient` to resolve a gamertag to its immutable XUID. Unlike gamertags, XUIDs do not change, so they are the correct persistent identifier when you want to track a player across renames.
+
+### .NET
+
+```csharp
+using Den.Dev.Conch.Api;
+
+var peopleHub = new PeopleHubClient();
+
+// xblToken is the full "XBL3.0 x={userHash};{xstsToken}" string built earlier.
+var result = await peopleHub.SearchAsync("SomeGamertag", xblToken);
+
+foreach (var person in result?.People ?? [])
+{
+    Console.WriteLine($"{person.Gamertag} -> {person.Xuid}");
+}
+```
+
+### Node.js / TypeScript
+
+```typescript
+import { PeopleHubClient } from '@dendotdev/conch';
+
+const peopleHub = new PeopleHubClient();
+
+// xblToken is the full 'XBL3.0 x=userHash;xstsToken' string built earlier.
+const result = await peopleHub.search('SomeGamertag', xblToken);
+
+for (const person of result?.people ?? []) {
+    console.log(`${person.gamertag} -> ${person.xuid}`);
+}
+```
+
+The endpoint is a search, so it may return multiple matches (the caller's friend suggestions and partial matches are included). Cap the result count with the `maxItems` option (defaults to `25`).
 
 ## Documentation
 
