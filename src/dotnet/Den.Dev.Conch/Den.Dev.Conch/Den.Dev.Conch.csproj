@@ -14,11 +14,11 @@
 		<Nullable>enable</Nullable>
 		<AnalysisLevel>latest</AnalysisLevel>
 		<PackageId>$(AssemblyName)</PackageId>
-		<Authors>Den Delimarsky</Authors>
-		<Company>Den Delimarsky</Company>
+		<Authors>Den</Authors>
+		<Company>Den</Company>
 		<Product>$(AssemblyName)</Product>
 		<Description>A standalone library for Xbox Live authentication.</Description>
-		<Copyright>2025 by Den Delimarsky</Copyright>
+		<Copyright>2025 by Den</Copyright>
 		<PackageReleaseNotes>Initial release of the Den.Dev.Conch package.</PackageReleaseNotes>
 		<AssemblyName>$(MSBuildProjectName)</AssemblyName>
 		<RootNamespace>$(MSBuildProjectName.Replace(" ", "_"))</RootNamespace>
